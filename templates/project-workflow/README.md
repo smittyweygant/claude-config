@@ -21,8 +21,14 @@ mkdir -p "$P/.github" "$P/docs/process"
 cp -R "$T/.github/." "$P/.github/"
 cp "$T/docs/process/workflow.md" "$P/docs/process/"
 [ -e "$P/CLAUDE.md" ] || cp "$T/CLAUDE.md" "$P/CLAUDE.md"
-(cd "$P" && bash "$T/labels.sh" && gh repo edit --delete-branch-on-merge)
+(cd "$P" && bash "$T/labels.sh" &&
+  gh repo edit --delete-branch-on-merge --enable-squash-merge --enable-merge-commit=false --enable-rebase-merge=false &&
+  gh api -X PATCH 'repos/{owner}/{repo}' -f squash_merge_commit_title=PR_TITLE -f squash_merge_commit_message=PR_BODY >/dev/null)
 ```
+
+Squash is the only merge method, and the squash commit takes the PR's title and body. The body holds `Closes #N`, so
+the commit on the default branch closes the issue. GitHub's default commit body is the branch's commit messages,
+which leave the issue open.
 
 Then, in the repo's own issue and PR:
 
