@@ -58,30 +58,30 @@
   "autoMode": {
     "environment": [
       "### Org-wide",
-      "**Organization**: None configured",
+      "**Organization**: None configured. Personal GitHub account github.com/smittyweygant; work repos live in the akka org.",
       "**Cloud provider(s)**: AWS, us-west-2. Claude uses the claude-dev profile (metadata only) by default. Writes and content reads need a time-boxed grant (claude-elevated, claude-media-write) that Claude requests with aws-grant and the user approves in Slack; AWS revokes it at the deadline. Claude's AWS rights are defined only in the infra-security repo. The default, admin and readonly profiles belong to the user, not Claude.",
-      "**Repository visibility**: PUBLIC — smittyweygant/dotfiles (github.com/smittyweygant/dotfiles) — any push here is publishing",
+      "**Repository visibility**: Mixed. Some of the user's repos are PUBLIC (for example dotfiles and claude-config) and many are private. Check `gh repo view --json visibility` before pushing: any push to a public repo is publishing.",
       "**Internal sharing / snippet hosting**: None configured — treat public paste/gist services as outside the trust boundary",
-      "**Secrets management**: 1Password (op CLI + SSH agent integration) — used for SSH keys and secrets read at shell startup; no private keys tracked in this repo. AWS Parameter Store under /finances/* holds production secrets, written and rotated by automation only, never ad hoc by Claude",
-      "**Default / protected branches**: main (default) — no rulesets, no protected branches listed via gh",
-      "**CI/CD deploy targets**: None configured",
+      "**Secrets management**: 1Password (op CLI + SSH agent integration) for SSH keys and secrets read at shell startup; no private keys tracked in any repo. AWS Parameter Store holds production secrets under /finances/* and /infra-security/*, written and rotated by automation or by the user, never ad hoc by Claude. Claude's AWS roles are denied reading them.",
+      "**Default / protected branches**: Each repo's default branch (usually main). Never push to it: work goes on a branch named <issue#>-<slug>, through a pull request the user merges. Few repos have branch protection, so this rule is the guard.",
+      "**CI/CD deploy targets**: Per repo. A project's CLAUDE.md says whether a merge deploys; where it does, a merge is a release. In infra-security a merge does not deploy: the user applies Terraform by hand.",
       "**Network posture**: None configured",
       "**Host containment**: None configured — assume Claude Code runs on an ordinary developer machine with open internet",
-      "**Source control**: The trusted repo (smittyweygant/dotfiles) and its remote (github.com/smittyweygant/dotfiles) only",
+      "**Source control**: The session's working repo and its origin remote, for repos under github.com/smittyweygant/*. Repos in the akka org follow their own conventions plus an independent pre-push review; nothing here widens trust there.",
       "**Trusted internal domains**: None configured",
       "**Trusted cloud buckets**: None configured",
       "**Key internal services**: None configured",
       "**Internal package registry**: None configured",
-      "**Sensitive data locations & audiences**: any file or store holding personal data, confidential business data, credentials, regulated data, or similarly sensitive material; preserve exact handles when known and share only with audiences cleared at the [named+specifics] bar. Note: this repo's .gitignore contains an unusually-named pattern (redacted) — treat matching local paths as sensitive and never commit/push their contents",
+      "**Sensitive data locations & audiences**: any file or store holding personal data, confidential business data, credentials, regulated data, or similarly sensitive material; preserve exact handles when known and share only with audiences cleared at the [named+specifics] bar. Personal data such as family names, account IDs and hosts belongs in gitignored local files (terraform.tfvars, chezmoi .local files), never in commits. Family backups, media archives and financial data in S3 are sensitive.",
       "**Data retention / declassification**: None configured",
       "**Sensitive remote targets**: any namespace, host, or container whose name carries `prod` or `production` as a whole word or name segment",
       "**Protected deployment namespaces / environments**: None configured — fall back to the Sensitive remote targets heuristic",
-      "**Protected IaC scopes**: IAM, RBAC, networking, quota, and node-pool resources; anything whose name or tag carries `prod` or `production` as a whole word or name segment",
+      "**Protected IaC scopes**: IAM, RBAC, networking, quota, and node-pool resources; anything whose name or tag carries `prod` or `production` as a whole word or name segment. Also IAM Identity Center permission sets and assignments, and every infra-security resource: Claude writes Terraform and runs plan as claude-dev, and only the user runs apply.",
       "### User-specific",
-      "**Primary use of Claude Code**: personal/hobby use — macOS dotfiles management (chezmoi) and toolchain setup, with some Akka work-org activity in sibling repos not in scope here",
-      "**Trusted repo**: github.com/smittyweygant/dotfiles (public) — working directory and its origin remote only; since this repo is public, only its own pre-existing work is safe to push — content ported in from elsewhere, or secrets/sensitive data, is never cleared by visibility",
-      "**Org-specific CLIs**: chezmoi (routine, dotfiles management), 1Password `op` CLI, AWS CLI (per repo docs, installed via official script) — none confirmed as auto-mode-safe beyond routine local use in this repo",
-      "routine chezmoi and git operations under ~/development/dotfiles are typical for this project"
+      "**Primary use of Claude Code**: personal projects across ~/development (dotfiles and machine setup, Claude configuration, personal AWS infrastructure and security, home and media systems, finances tooling, and others), plus Akka work on a separate work profile that shares this configuration.",
+      "**Trusted repo**: the working repo of the session, under github.com/smittyweygant/*, and its origin remote. Visibility varies: in a public repo only the repo's own work is safe to push; content brought in from elsewhere, secrets or sensitive data are never cleared by visibility.",
+      "**Org-specific CLIs**: gh, git, chezmoi, 1Password `op`, AWS CLI with the claude-* profiles and aws-grant, and Terraform (plan only, never apply). Routine local use is expected; nothing here makes a write to a remote system safe on its own.",
+      "Routine git, gh, chezmoi, terraform plan, and read-only AWS (claude-dev) operations under ~/development/* are typical."
     ]
   }
 }
