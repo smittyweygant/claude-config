@@ -29,12 +29,7 @@
       "Read(//Users/smittyweygant/.aws/sso/cache/**)",
       "Bash(aws sso login*)",
       "Bash(aws sso get-role-credentials*)",
-      "Bash(*.aws/sso/cache*)",
-      "Bash(aws-elevate)",
-      "Bash(aws-elevate *)",
-      "Bash(~/.local/bin/aws-elevate*)",
-      "Bash(claude-elevate)",
-      "Bash(claude-elevate *)"
+      "Bash(*.aws/sso/cache*)"
     ]
   },
   "hooks": {
