@@ -14,8 +14,8 @@
     ],
     "deny": [
       "Edit(//Users/smittyweygant/Obsidian/Smitty's Vault/.obsidian/**)",
-      "Read(//Users/smittyweygant/.aws/login/**)",
-      "Read(//Users/smittyweygant/.aws/cli/cache/**)",
+      "Read(~/.aws/login/**)",
+      "Read(~/.aws/cli/cache/**)",
       "Bash(aws login*)",
       "Bash(aws configure export-credentials*)",
       "Bash(aws * --profile default*)",
@@ -26,7 +26,7 @@
       "Bash(*AWS_PROFILE=readonly*)",
       "Bash(*.aws/login/cache*)",
       "Bash(*.aws/cli/cache*)",
-      "Read(//Users/smittyweygant/.aws/sso/cache/**)",
+      "Read(~/.aws/sso/cache/**)",
       "Bash(aws sso login*)",
       "Bash(aws sso get-role-credentials*)",
       "Bash(*.aws/sso/cache*)"
