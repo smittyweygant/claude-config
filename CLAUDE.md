@@ -170,8 +170,7 @@ Profiles, all on the `claude` SSO session:
 
 **Requesting a grant.** Ask only for the step that needs it, with the
 narrowest set and the shortest time that fits. Say so in the session when you
-ask. Request with `aws-grant` (from dotfiles; on Windows,
-`python ~/.local/bin/aws-grant ...`):
+ask. Request with `aws-grant` (from dotfiles):
 
 ```sh
 aws-grant media-write 120 "<what you will do and why>"
