@@ -154,11 +154,17 @@ Claude role may do, open an issue there and follow its `CLAUDE.md`. Never edit
 a permission set in the console or from another repo; the next apply reverts
 it. Prefer a new purpose-scoped set (`Claude<App><Access>`) over widening one.
 
+How access is split: `claude-dev` reads metadata only (list, describe). Reading
+contents (object bodies, table items, parameter values, logs) and every write
+need a granted set. In S3, even an object's size or checksum counts as
+contents. For access no profile gives, open an infra-security issue; "How
+access is split" in `services/permission-sets/README.md` says where it goes.
+
 Profiles, all on the `claude` SSO session:
 
 | Profile | Role | For | Available |
 |---|---|---|---|
-| `claude-dev` | `ClaudeDev` | Read-only. The default. | Always |
+| `claude-dev` | `ClaudeDev` | Metadata only. The default. | Always |
 | `claude-elevated` | `ClaudeElevated` | EC2, ECR, SSM (incl. `send-command`), Route 53 writes; finances bucket | While granted, up to 60 min |
 | `claude-media-write` | `ClaudeMediaWrite` | Uploads to `media-archive-*` and the family backup bucket; no deletes | While granted, up to 240 min |
 
