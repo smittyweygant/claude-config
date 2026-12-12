@@ -148,14 +148,52 @@ Keep personal data (hosts, key names, IPs, account IDs) out of public repos;
 it belongs in the gitignored `.local` files the repo's `CLAUDE.md` names.
 
 ## AWS Access
-Two profiles exist for Claude on the `claude` SSO session.
-- Default to `claude-dev` (role `ClaudeDev`).
-- Use `claude-elevated` (role `ClaudeElevated`) for any write and for SSM
-  operations (`aws ssm send-command` and the like). Use it too when `claude-dev`
-  is denied. Say so when you switch. Smitty activates it per session.
-- Hold to least privilege. Use the lowest profile that does the job. Use
-  `claude-elevated` for the one operation that needs it, then go back to
-  `claude-dev`. Keep commands read-only unless a write is the task.
+Claude's AWS rights are defined in one place: Terraform permission sets in
+`~/development/infra-security` (`services/permission-sets/`). To change what a
+Claude role may do, open an issue there and follow its `CLAUDE.md`. Never edit
+a permission set in the console or from another repo; the next apply reverts
+it. Prefer a new purpose-scoped set (`Claude<App><Access>`) over widening one.
+
+Profiles, all on the `claude` SSO session:
+
+| Profile | Role | For | Available |
+|---|---|---|---|
+| `claude-dev` | `ClaudeDev` | Read-only. The default. | Always |
+| `claude-elevated` | `ClaudeElevated` | EC2, ECR, SSM (incl. `send-command`), Route 53 writes; finances bucket | While granted, up to 60 min |
+| `claude-media-write` | `ClaudeMediaWrite` | Uploads to `media-archive-*` and the family backup bucket; no deletes | While granted, up to 240 min |
+
+**Requesting a grant.** Ask only for the step that needs it, with the
+narrowest set and the shortest time that fits. Say so in the session when you
+ask. Request with `claude-dev`:
+
+```sh
+aws lambda invoke --profile claude-dev --region us-west-2 \
+  --function-name infra-security-elevation-request \
+  --cli-binary-format raw-in-base64-out \
+  --payload '{"set":"media-write","minutes":120,"reason":"<what and why>"}' /dev/stdout
+```
+
+- `set` is `elevated` or `media-write`. `minutes` runs from 5 to the set's
+  longest grant. `reason` is up to 500 characters and is what Smitty reads in
+  Slack, so say what you will do.
+- `{"ok": true, ...}` means Smitty has the request on his phone. `{"ok": false,
+  "error": ...}` says why: an unknown set, bounds, or another request for that
+  set already pending or active. Each set has its own slot; different sets do
+  not block each other.
+- No notice reaches the session. Poll `aws sts get-caller-identity --profile
+  <profile>` every 30 seconds with a Monitor until-loop, not `sleep`. It
+  succeeds once Smitty approves. Stop after 15 minutes: an unanswered request
+  lapses.
+- If it still fails two minutes after Smitty says he approved, the CLI may hold
+  stale credentials from an earlier grant. Tell Smitty. Never touch
+  `~/.aws/cli/cache`.
+- A grant revokes itself at its deadline, and Smitty can revoke it early. Go
+  back to `claude-dev` when the step is done. A long job keeps working past an
+  hour: the CLI renews credentials while the grant lasts.
+- Windows sessions use the same command and profiles. A machine missing a
+  profile needs `aws-sso-setup` (or `aws-sso-setup.ps1`) re-run by Smitty.
+
+Rules:
 - Never use the `admin`, `readonly`, or `default` profiles.
 - Pass the profile on every call (`--profile <p>`). Do not rely on `AWS_PROFILE`.
 - Confirm with `aws sts get-caller-identity --profile <p>` before relying on one.
