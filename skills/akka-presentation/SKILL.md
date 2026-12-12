@@ -45,6 +45,10 @@ A customer copy lives outside any public repo. Customer names stay out of a gene
 ## 4. Build
 
 - Use the tool the user already has for the deck. Do not invent a build system for one talk.
+- An Akka deck that will be presented live is built on the talk engine in the presentations repo
+  (`website/demo/talk/lib` over `website/demo/mock/lib`), loaded by relative path. It gives a
+  presenter view with the talk track, the next slide and a timer. Each beat's `say` text is the
+  talk track, so write it as the words to speak.
 - Make each scene a pure function of time or of slide state, with nothing carried between
   frames. Then it scrubs, prints and captures.
 
@@ -86,7 +90,25 @@ Render every slide to an image or PDF and look at it. Check for overlaps, text u
 cards on titles, anything clipped. Fix and re-render until each frame is clean.
 Never hand over a frame you have not seen.
 
-## 8. Narrated film
+## 8. Present on a call
+
+Most sessions run on Zoom or Meet. A talk-engine deck opens from disk in Chrome or Edge, and
+`index.html?presenter=1` gives the presenter view. The two windows sync inside the browser; the
+call sees only what is shared. Put this setup in the deck's `PRESENTER-RUNBOOK.md`.
+
+- Open the show and the presenter view in two separate windows, not two tabs. A window share
+  shows the window's active tab.
+- Share only the show window. In Meet, share the tab from Chrome: motion is smoother and the
+  tab's audio goes with it. Never share the whole screen.
+- Drive from the presenter view. Arrows, Space and a clicker work in either window. Do not open
+  the notes panel (Ctrl+Enter) in the show window; the audience sees it.
+- Two monitors: the show full screen (F) on one, the presenter view on the laptop. One monitor:
+  no full screen, which hides the presenter view; size the show window to 16:9 beside it.
+- Animations drop frames over a share. In Zoom, tick "Optimize for video clip". If builds still
+  stutter, try `?speed=1`. For a slide with a film, tick "Share sound" in Zoom.
+- Dry run before the session: join the call from a second device and watch what it shows.
+
+## 9. Narrated film
 
 Akka's film engine, runbook and sound rules live in `website/demo/` of the presentations repo;
 `website/demo/README.md` holds the steps. Follow it rather than restating it here.
@@ -98,7 +120,7 @@ Akka's film engine, runbook and sound rules live in `website/demo/` of the prese
   integrated loudness −16 to −17.5 LUFS; no gap between lines over 4.5 s; a contact sheet of
   frames across the film. Watch the finished MP4 end to end.
 
-## 9. Corrections become rules
+## 10. Corrections become rules
 
 When Smitty corrects something, fix it everywhere it applies. Then add the rule to this file,
 or to the deck's `README.md` if it holds for that deck only.
