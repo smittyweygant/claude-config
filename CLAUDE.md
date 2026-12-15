@@ -166,7 +166,7 @@ Profiles, all on the `claude` SSO session:
 |---|---|---|---|
 | `claude-dev` | `ClaudeDev` | Metadata only. The default. | Always |
 | `claude-elevated` | `ClaudeElevated` | EC2, ECR, SSM (incl. `send-command`), Route 53 writes; finances bucket | While granted, up to 60 min |
-| `claude-media-write` | `ClaudeMediaWrite` | Uploads to `media-archive-*` and the family backup bucket; no deletes | While granted, up to 240 min |
+| `claude-media-write` | `ClaudeMediaWrite` | Uploads to `media-archive-*` and the family backup bucket; no deletes | While granted, up to 720 min (12 hours) |
 
 **Requesting a grant.** Ask only for the step that needs it, with the
 narrowest set and the shortest time that fits. Say so in the session when you
@@ -201,7 +201,9 @@ PowerShell. Never the `%LOCALAPPDATA%` form.
 - **Long work: extend, do not wait for the end.** Asking again for the same
   set while its grant is live is a request to extend it. Send it with at least
   15 minutes left. On approval the deadline moves and running jobs are not
-  interrupted.
+  interrupted. The new time runs from the moment Smitty approves, not from the
+  old deadline. For work that runs overnight or while he is away, send the
+  extension while he can still answer; do not wait for the last half hour.
 - `aws-grant status <set>` says whether a grant is live and until when. It
   changes nothing. Each set has one slot, and a grant works on every machine:
   grants go to Claude's user, not to a machine.
