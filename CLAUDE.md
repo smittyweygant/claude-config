@@ -170,32 +170,56 @@ Profiles, all on the `claude` SSO session:
 
 **Requesting a grant.** Ask only for the step that needs it, with the
 narrowest set and the shortest time that fits. Say so in the session when you
-ask. Request with `aws-grant` (from dotfiles):
+ask. Request with `aws-grant` (from dotfiles), in the background
+(`run_in_background`), so its exit is your one notice:
 
 ```sh
 aws-grant media-write 120 "<what you will do and why>"
 ```
 
+On native Windows there is no wrapper. Run the installed client:
+`python "$LOCALAPPDATA/aws-elevation/elevate.py" request <set> <minutes> "<reason>"`
+in Git Bash, or with `$env:LOCALAPPDATA\aws-elevation\elevate.py` in
+PowerShell. Never the `%LOCALAPPDATA%` form.
+
 - The arguments are the set (`elevated` or `media-write`), minutes (5 to the
   set's longest grant) and a reason of up to 500 characters. Smitty reads the
   reason in Slack, so say what you will do. The grant lands in `claude-<set>`.
-- It requests as `claude-dev`, then waits up to 15 minutes for Smitty to
-  approve. An unanswered request lapses. Run it in the background
-  (`run_in_background`), so you get one notice when it ends. Exit 0 prints the
-  granted role. Anything else prints why: an unknown set, out of bounds,
-  another request for that set pending, or no approval in time.
-- Each set has one slot, and different sets do not block each other. A grant
-  already active for the set, from any machine, works here too: grants go to
-  Claude's user, not to a machine. `aws-grant` reports that and uses it.
-- After a revoke, the CLI keeps dead cached credentials for up to an hour.
-  `aws-grant` deletes only that profile's cache file when it sees them. Never
-  touch `~/.aws/cli/cache` yourself. If a profile fails with
-  `InvalidClientTokenId` outside `aws-grant`, run it again for that set.
-- A grant revokes itself at its deadline, and Smitty can revoke it early. Go
-  back to `claude-dev` when the step is done. A long job keeps working past an
-  hour: the CLI renews credentials while the grant lasts.
+- It requests as `claude-dev`, waits for Smitty's answer in Slack, prints one
+  JSON object and exits. Read the answer from the JSON `result`; an exit code
+  with no JSON line is a failure to run, not an answer.
+
+  | Exit | `result` | What you do |
+  |---|---|---|
+  | 0 | `approved` (`expires_at` is the deadline) | Do the work. Smitty does not need to tell you he approved. |
+  | 10 | `denied` | Stop. Do not ask again unless Smitty tells you to. |
+  | 11 | `revoked` (he tapped Revoke now) | Stop. Do not ask again unless Smitty tells you to. |
+  | 12 | `expired` (no answer in 15 minutes) | Judgement: ask again only if you have reason to think he was away. |
+  | 13 | `ended`, `failed`, `unknown`, `none`, or `pending` with `gave_up` | Report it. |
+  | 1 | an `error` | Nothing was sent, or it was refused. Read the error. |
+
+- **Long work: extend, do not wait for the end.** Asking again for the same
+  set while its grant is live is a request to extend it. Send it with at least
+  15 minutes left. On approval the deadline moves and running jobs are not
+  interrupted.
+- `aws-grant status <set>` says whether a grant is live and until when. It
+  changes nothing. Each set has one slot, and a grant works on every machine:
+  grants go to Claude's user, not to a machine.
+- A grant ends at its deadline, about a minute late, and Smitty can end it
+  early. Go back to `claude-dev` when the step is done.
+- One sign-in lasts the day. When a grant ends, the next one works with no
+  logout or login: the granted profiles get their credentials from a helper,
+  not from the CLI's cache. Never read or delete anything under
+  `~/.aws/cli/cache` or `~/.aws/sso/cache`, never run `aws sso logout` or
+  `aws sso login`, and never run the helper (`credentials.py`) yourself.
+- If a granted profile fails: "no <role> grant is active" means request one;
+  `InvalidClientTokenId` just after a new grant means run
+  `aws-grant status <set>` and retry; "not logged in" or "the login has
+  lapsed" means ask Smitty to sign Claude in.
 - A machine missing a profile needs `aws-sso-setup` (or `aws-sso-setup.ps1`)
-  re-run by Smitty. If `aws-grant` is missing, ask Smitty to `chezmoi apply`.
+  re-run by Smitty, then `chezmoi apply`. If `aws-grant` says the client is
+  not installed, ask Smitty to clone infra-security and `chezmoi apply`.
+- The full guide is `docs/elevation-guide.md` in infra-security.
 
 Rules:
 - Never use the `admin`, `readonly`, or `default` profiles.
